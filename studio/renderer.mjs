@@ -123,6 +123,7 @@ export function createRenderer(style, logos) {
     g.fillRect(x, ruleTop, W * .14, ruleHeight);
     if (label) {
       g.font = labelFont;
+      g.fillStyle = "#fff";
       g.fillText(label, x, labelTop + labelMetrics.actualBoundingBoxAscent, maxWidth);
     }
     g.fillStyle = "#fff";

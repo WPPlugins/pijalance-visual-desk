@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Editor | PIJAlance Visual Desk</title>
-<link rel="stylesheet" href="./studio.css?v=146"><link rel="stylesheet" href="./site.css">
-<script type="module" src="./studio.mjs?v=146"></script>
+<link rel="stylesheet" href="./studio.css?v=147"><link rel="stylesheet" href="./site.css">
+<script type="module" src="./studio.mjs?v=147"></script>
 <script type="module" src="./site-navigation.mjs"></script>
 <link rel="icon" href="./favicon.ico" sizes="any"><link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><script type="module" src="./cookie-notice.mjs"></script>
 </head>
@@ -53,6 +53,11 @@
 <div class="buttons"><button id="preset" type="button" hidden>PIJAlance preset</button><button id="reset" type="button">New style</button></div>
 <label>Newsroom name <input id="name" maxlength="60"></label>
 <label>Website address <input id="domain" maxlength="70" placeholder="yournewsroom.com"></label>
+<div id="wp-brand" hidden>
+<img id="wp-logo" width="144" alt="Detected website branding">
+<p class="hint" id="wp-brand-info"></p>
+<button id="wp-restore" type="button">Restore site branding</button>
+</div>
 <div class="colors"><label>Accent <input id="accent" type="color"></label><label>Secondary <input id="secondary" type="color"></label><label>Ink <input id="ink" type="color"></label></div>
 <details><summary>Separate video colours</summary><div class="pair"><label>Video accent <input id="videoAccent" type="color"></label><label>Video ink <input id="videoInk" type="color"></label></div><label><input type="checkbox" id="useVideoColors"> Use these colours for video</label></details>
 <div class="pair"><label>Sans font <select id="font"><option>system-ui</option><option>Arial</option><option>Verdana</option><option>Tahoma</option><option>Trebuchet MS</option></select></label><label>Serif font <select id="serif"><option>Georgia</option><option>Times New Roman</option><option>Palatino</option></select></label></div>

@@ -3,21 +3,74 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-function pijalance_studio_published_story( $post ) {
-    $images = array();
-    $featured = get_the_post_thumbnail_url( $post, 'large' );
-    if ( $featured ) {
-        $images[] = $featured;
+// Use the active site's settings, including block theme and classic editor palettes.
+function pijalance_studio_site_brand() {
+    $logos = array();
+    $logo = absint( get_theme_mod( 'custom_logo' ) );
+    if ( $logo ) {
+        $logos[] = wp_get_attachment_image_url( $logo, 'large' );
     }
-    if ( class_exists( 'WP_HTML_Tag_Processor' ) ) {
-        $tags = new WP_HTML_Tag_Processor( $post->post_content );
-        while ( count( $images ) < 8 && $tags->next_tag( 'IMG' ) ) {
-            $source = $tags->get_attribute( 'src' );
-            if ( is_string( $source ) && preg_match( '#^https?://#i', $source ) ) {
-                $images[] = esc_url_raw( $source );
+    $logos[] = get_site_icon_url( 512 );
+    $palette = wp_get_global_settings( array( 'color', 'palette' ) );
+    $classic = get_theme_support( 'editor-color-palette' );
+    $colors = array();
+    foreach ( array( $palette['custom'] ?? array(), $palette['theme'] ?? array(), $classic[0] ?? array() ) as $group ) {
+        foreach ( (array) $group as $item ) {
+            if ( ! is_array( $item ) || ! is_string( $item['color'] ?? null ) ) {
+                continue;
+            }
+            $color = sanitize_hex_color( $item['color'] ?? '' );
+            if ( $color ) {
+                $colors[] = array( 'slug' => sanitize_key( $item['slug'] ?? '' ), 'color' => $color );
             }
         }
     }
+    foreach ( array( 'primary_color', 'accent_color', 'secondary_color', 'brand_color' ) as $key ) {
+        $value = get_theme_mod( $key );
+        if ( is_string( $value ) && sanitize_hex_color( $value ) ) {
+            array_unshift( $colors, array( 'slug' => str_replace( '_color', '', $key ), 'color' => $value ) );
+        }
+    }
+    return array(
+        'logos' => array_values( array_unique( array_filter( $logos ) ) ),
+        'colors' => $colors,
+    );
+}
+
+function pijalance_studio_story_images( $post ) {
+    $images = array();
+    $add = static function ( $url ) use ( &$images ) {
+        if ( ! is_string( $url ) || ! preg_match( '#^https?://#i', $url ) ) {
+            return;
+        }
+        $url = esc_url_raw( $url );
+        // A featured image is often embedded again at a different WordPress size.
+        $key = preg_replace( '/-\d+x\d+(?=\.[a-z]+(?:\?|$))/i', '', $url );
+        if ( $url && ! isset( $images[ $key ] ) ) {
+            $images[ $key ] = $url;
+        }
+    };
+    $add( get_the_post_thumbnail_url( $post, 'large' ) );
+    if ( class_exists( 'WP_HTML_Tag_Processor' ) ) {
+        $tags = new WP_HTML_Tag_Processor( $post->post_content );
+        while ( count( $images ) < 8 && $tags->next_tag( 'IMG' ) ) {
+            $url = false;
+            foreach ( array( 'data-src', 'data-lazy-src', 'src' ) as $attribute ) {
+                if ( $url ) {
+                    break;
+                }
+                $src = $tags->get_attribute( $attribute );
+                if ( is_string( $src ) && '' !== trim( $src ) && ! preg_match( '/^(data|blob):/i', $src ) ) {
+                    $url = WP_Http::make_absolute_url( $src, get_permalink( $post ) );
+                }
+            }
+            $add( $url );
+        }
+    }
+    return array_values( $images );
+}
+
+function pijalance_studio_published_story( $post ) {
     $terms = get_the_category( $post->ID );
     return array(
         'headline'    => wp_specialchars_decode( get_the_title( $post ), ENT_QUOTES ),
@@ -25,7 +78,7 @@ function pijalance_studio_published_story( $post ) {
         'body'        => substr( wp_strip_all_tags( preg_replace( '#</(?:p|h[2-6]|li)>#i', "$0\n", strip_shortcodes( $post->post_content ) ) ), 0, 15000 ),
         'category'    => $terms ? $terms[0]->name : '',
         'url'         => get_permalink( $post ),
-        'images'      => array_values( array_unique( array_filter( $images ) ) ),
+        'images'      => pijalance_studio_story_images( $post ),
     );
 }
 
@@ -157,6 +210,7 @@ function pijalance_studio_stories_ajax() {
             );
         }
         wp_send_json_success( array(
+            'brand' => pijalance_studio_site_brand(),
             'site' => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
             'domain' => wp_parse_url( home_url(), PHP_URL_HOST ),
             'posts' => $posts, 'pages' => (int) $query->max_num_pages,

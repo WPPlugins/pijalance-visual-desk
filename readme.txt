@@ -4,7 +4,7 @@ Tags: news, graphics, video, social media, editorial workflow
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.6
+Stable tag: 1.4.7
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -33,6 +33,12 @@ PIJAlance Visual Desk gives editors a browser-based production workspace. Load a
 
 == Frequently Asked Questions ==
 
+= How does Visual Desk brand my posts? =
+
+Open Visual Desk and select Graphics or Video beside a published post. The editor uses the site logo, then the site icon or site name if needed. It looks for theme colours and can sample the logo when a brand colour is missing. The featured image comes first, followed by images from the article, up to eight in total. Some image hosts block imports. You can replace images in the editor.
+
+Adjust House style or choose Restore site branding to start over. Edit the story text and images, then make the graphics or render the full video. The initial video preview is silent.
+
 = Do I need a PIJAlance Visual Desk account? =
 
 The WordPress editor uses your WordPress sign-in. The separate hosted web editor has its own account flow.
@@ -50,6 +56,9 @@ Video export depends on the browser and its available codecs. For MP4 export, us
 Story selection and automatic covers use your WordPress site. Rendering and file selection happen in your browser. If a selected post embeds images from another host, the browser may request those images directly from their URLs. The plugin does not send the post text or your local uploads to PIJAlance Visual Desk. Links to support, feedback, and the separately hosted editor open the PIJAlance Visual Desk website when you choose them.
 
 == Changelog ==
+
+= 1.4.7 =
+* Applies site branding, imports featured and inline photos, and builds editable graphics and video previews.
 
 = 1.4.6 =
 * Shows recent published posts first, with search, featured images and direct Graphics and Video actions.

@@ -1,10 +1,10 @@
 import { recordUsage } from "./usage-events.mjs";
 import { setupOutroFields } from "./outro-fields.mjs";
-import { setupStoryWorkflow } from "./story-workflow.mjs?v=146";
+import { setupStoryWorkflow } from "./story-workflow.mjs?v=147";
 import { readScenes, replaceImportedScenes } from "./timeline.mjs";
 import { motionGroups } from "./motion.mjs";
 import { scheduleSoundtrack, soundtrackCredit, soundtrackGroups } from "./soundtracks.mjs";
-import { createRenderer, imageAt, imageFromFile } from "./renderer.mjs";
+import { createRenderer, imageAt, imageFromFile } from "./renderer.mjs?v=147";
 
 const el = id => document.getElementById(id);
 function addOptions(select, groups) {
@@ -505,6 +505,7 @@ async function run(mode) {
       el("status").textContent = draft ? "Silent draft ready." : "Video ready.";
     }
     recordUsage(metric + ".ready");
+    return true;
   } catch (error) {
     if (started) recordUsage(metric + ".failed");
     el("status").textContent = error.message || "Could not create this export.";
@@ -604,4 +605,80 @@ el("sound-preview").onclick = async () => {
   }, 12000);
 };
 
-setupStoryWorkflow({ readProfile, applyProfile, begin: run });
+// Keep site branding independent of the selected story and saved house styles.
+async function siteLogo(urls, name) {
+  for (const src of urls) {
+    try {
+      const url = new URL(src, location.href);
+      if (!["http:", "https:"].includes(url.protocol)) continue;
+      const response = await fetch(url, {signal: AbortSignal.timeout(6000), credentials: "same-origin"});
+      if (!response.ok) continue;
+      const blob = await response.blob();
+      if (!blob.type.startsWith("image/") || blob.size > 8 * 1024 * 1024) continue;
+      const image = await imageFromFile(blob);
+      if (!image?.naturalWidth) continue;
+      const sample = document.createElement("canvas");
+      sample.width = sample.height = 80;
+      const colors = palette([sampleFrame(sample, image)]);
+      // Fit square icons and wide wordmarks inside the same safe header area.
+      const canvas = document.createElement("canvas");
+      canvas.width = 720;
+      canvas.height = 240;
+      const ctx = canvas.getContext("2d");
+      const scale = Math.min(680 / image.naturalWidth, 208 / image.naturalHeight);
+      const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
+      ctx.fillStyle = brightness(colors[0] || "#000000") > 175 ? "#17191f" : "#ffffff";
+      ctx.fillRect((720 - w) / 2 - 16, 0, w + 32, 240);
+      ctx.drawImage(image, (720 - w) / 2, (240 - h) / 2, w, h);
+      return {logo:canvas.toDataURL(), colors, source:"Website logo"};
+    } catch { /* Try the site icon if the logo cannot be read. */ }
+  }
+  // A site without an accessible logo still gets a readable name on its scenes.
+  const canvas = document.createElement("canvas");
+  canvas.width = 720;
+  canvas.height = 180;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0,0,720,180);
+  ctx.fillStyle = "#17191f";
+  ctx.font = "bold 84px system-ui";
+  ctx.fillText(name, 24, 118, 672);
+  return {logo:canvas.toDataURL(), colors:[], source:"Site name used as logo"};
+}
+
+function brightness(hex) {
+  const rgb = hex.slice(1).match(/../g).map(c => parseInt(c,16));
+  return rgb[0]*.213 + rgb[1]*.715 + rgb[2]*.072;
+}
+
+async function loadSiteBrand({site, domain, brand}) {
+  const name = (site || domain || defaults.name).slice(0,60);
+  const mark = await siteLogo(brand?.logos || [], name);
+  const colors = (brand?.colors || []).map(({slug,color}) => ({
+    slug, color:color.length === 4 ? "#" + [...color.slice(1)].map(c=>c+c).join("") : color
+  }));
+  const named = pattern => colors.find(item => pattern.test(item.slug))?.color;
+  const usable = color => brightness(color) > 35 && brightness(color) < 225;
+  const logoAccent = mark.colors.find(usable);
+  const accent = named(/^(brand|primary|accent|accent-1|brand-primary)$/) ||
+    logoAccent || colors.map(c=>c.color).find(usable) || "#375776";
+  const secondary = named(/^(secondary|accent-2|brand-secondary)$/) ||
+    mark.colors.find(c=>c!==accent && usable(c)) || accent;
+  const ink = [named(/^(contrast|foreground|text|ink)$/), ...mark.colors.filter(c=>brightness(c)<50)].find(c=>c && brightness(c)<95) || defaults.ink;
+  const values = {name, domain:(domain || "").slice(0,70), accent, secondary, ink, videoAccent:accent, videoInk:ink};
+  function restore() {
+    for (const [id,value] of Object.entries(values)) el(id).value = value;
+    el("useVideoColors").checked = false;
+    logoSources = {logo:mark.logo};
+    el("logo").value = el("darkLogo").value = "";
+    el("style-status").textContent = mark.source + " applied.";
+  }
+  el("wp-logo").src = mark.logo;
+  el("wp-brand-info").textContent = mark.source + " · " +
+    (colors.some(c=>c.color===accent) ? "Theme colours" : logoAccent ? "Colours from logo" : "Default colours");
+  el("wp-restore").onclick = restore;
+  el("wp-brand").hidden = false;
+  return restore;
+}
+
+setupStoryWorkflow({ readProfile, applyProfile, loadSiteBrand, begin: run });

@@ -1,3 +1,4 @@
+import { imageFromFile } from "./renderer.mjs?v=147";
 import { recordUsage } from "./usage-events.mjs";
 import { replaceImportedScenes } from "./timeline.mjs";
 
@@ -57,15 +58,18 @@ async function loadPictures(images) {
       blob = await webCall("/api/import-image", source, true);
     }
     if (!/^image\/(?:avif|webp|png|jpeg|gif)$/.test(blob.type) || blob.size > 8 * 1024 * 1024) throw new Error("Unsupported image");
+    if (fromWordPress && !await imageFromFile(blob)) throw new Error("Unreadable image");
     return new File([blob], `story-image-${index + 1}.${blob.type.split("/")[1]}`, { type: blob.type });
   }));
   return results.filter(result => result.status === "fulfilled").map(result => result.value);
 }
 
-export function setupStoryWorkflow({ readProfile, applyProfile, begin }) {
+export function setupStoryWorkflow({ readProfile, applyProfile, loadSiteBrand, begin }) {
   const status = el("import-status");
 
+  let brandReady, customBrand = false, customSlides = false;
   async function prepare(story, output) {
+    if (fromWordPress) await brandReady;
     const captions = suggestedCaptions(story);
     status.textContent = "Preparing article images…";
     const pictures = await loadPictures(story.images);
@@ -84,11 +88,23 @@ export function setupStoryWorkflow({ readProfile, applyProfile, begin }) {
     } else {
       for (const file of pictures) scenes.push({ file, kind: "image", captions: "", credit: "", duration: 5 });
     }
+    if (fromWordPress && output === "graphics" && !customSlides) {
+      el("carousel").value = pictures.length > 1 ? "" : "single";
+    }
     replaceImportedScenes(scenes);
     el(output === "video" ? "video-tab" : "graphics-tab").click();
-    if (output === "graphics") await begin("graphics");
+    let ready = true;
+    if (output === "graphics") ready = await begin("graphics");
+    else if (fromWordPress) {
+      status.textContent = "Building your branded video preview…";
+      ready = await begin("draft");
+    }
     const missing = Math.min(8, story.images?.length || 0) - pictures.length;
     const note = missing > 0 ? ` ${missing} source images could not be read. Add replacements if needed.` : "";
+    if (!ready) {
+      status.textContent = "Story loaded for editing. Preview unavailable. " + el("status").textContent + note;
+      return;
+    }
     status.textContent = (output === "video" ? "Video draft prepared. Review each caption before rendering." :
       "Story imported. Edit the text or template to make another graphic.") + note;
   }
@@ -167,6 +183,12 @@ export function setupStoryWorkflow({ readProfile, applyProfile, begin }) {
   };
 
   if (!fromWordPress) return;
+  const sidebar = document.querySelector(".workspace aside");
+  sidebar.addEventListener("input", () => { customBrand = true; });
+  sidebar.addEventListener("click", event => {
+    if (event.target.closest("button")) customBrand = true;
+  });
+  el("carousel").addEventListener("change", () => { customSlides = true; });
   const wp = el("wp-stories");
   const list = el("wp-story-list");
   const message = el("wp-message");
@@ -246,8 +268,11 @@ export function setupStoryWorkflow({ readProfile, applyProfile, begin }) {
       search = query;
       el("wp-site").textContent = site || domain || "Your website";
       if (firstLoad) {
-        if (site && el("name").value === "Your newsroom") el("name").value = site.slice(0,60);
-        if (domain && !el("domain").value) el("domain").value = domain.slice(0,70);
+        brandReady = loadSiteBrand(data).then(restore => {
+          if (!customBrand) restore();
+        }).catch(() => {
+          el("style-status").textContent = "Site branding unavailable. Choose your logo and colours below.";
+        });
         firstLoad = false;
       }
       rows.replaceChildren(...posts.map(storyRow));
