@@ -4,7 +4,7 @@ Tags: news, graphics, video, social media, editorial workflow
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.4
+Stable tag: 1.4.5
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -23,7 +23,7 @@ PIJAlance Visual Desk gives editors a browser-based production workspace. Load a
 == Installation ==
 
 1. Install and activate PIJAlance Visual Desk from the WordPress Plugins screen.
-2. Open Media > PIJAlance Visual Desk as an editor or other user with permission to upload files.
+2. Select Visual Desk in the WordPress admin sidebar or Open Visual Desk on the Dashboard. You need permission to upload files. The editor is only visible in the admin area.
 3. Choose a published story from your site or enter a headline and add media manually.
 
 == Screenshots ==
@@ -50,6 +50,9 @@ Video export depends on the browser and its available codecs. For MP4 export, us
 Story selection and automatic covers use your WordPress site. Rendering and file selection happen in your browser. If a selected post embeds images from another host, the browser may request those images directly from their URLs. The plugin does not send the post text or your local uploads to PIJAlance Visual Desk. Links to support, feedback, and the separately hosted editor open the PIJAlance Visual Desk website when you choose them.
 
 == Changelog ==
+
+= 1.4.5 =
+* Adds a Visual Desk sidebar menu, Dashboard widget and Installed Plugins shortcut. Keeps the original Media link.
 
 = 1.4.4 =
 * Adds 32 public instrumental tracks and 15 transitions while keeping publisher-specific media in the hosted newsroom collections.

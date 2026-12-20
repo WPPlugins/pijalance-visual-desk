@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PIJAlance Visual Desk
  * Description: Create newsroom graphics and story videos from the WordPress dashboard.
- * Version: 1.4.4
+ * Version: 1.4.5
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Author: PIJAlance Magazine
@@ -44,6 +44,17 @@ function pijalance_studio_render_admin_page() {
 }
 
 function pijalance_studio_add_admin_menu() {
+    add_menu_page(
+        __( 'PIJAlance Visual Desk', 'pijalance-visual-desk' ),
+        __( 'Visual Desk', 'pijalance-visual-desk' ),
+        'upload_files',
+        'pijalance-visual-desk',
+        'pijalance_studio_render_admin_page',
+        'dashicons-format-gallery',
+        12
+    );
+
+    // Keep the original Media link and existing bookmarks working.
     add_media_page(
         __( 'PIJAlance Visual Desk', 'pijalance-visual-desk' ),
         __( 'PIJAlance Visual Desk', 'pijalance-visual-desk' ),
@@ -53,3 +64,35 @@ function pijalance_studio_add_admin_menu() {
     );
 }
 add_action( 'admin_menu', 'pijalance_studio_add_admin_menu' );
+
+function pijalance_studio_admin_link() {
+    return sprintf(
+        '<a href="%s">%s</a>',
+        esc_url( admin_url( 'admin.php?page=pijalance-visual-desk' ) ),
+        esc_html__( 'Open Visual Desk', 'pijalance-visual-desk' )
+    );
+}
+
+function pijalance_studio_plugin_links( $links ) {
+    if ( current_user_can( 'upload_files' ) ) {
+        array_unshift( $links, pijalance_studio_admin_link() );
+    }
+    return $links;
+}
+add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'pijalance_studio_plugin_links' );
+
+function pijalance_studio_dashboard_content() {
+    echo '<p>' . esc_html__( 'Turn a published story into a graphic, carousel or captioned video.', 'pijalance-visual-desk' ) . '</p>';
+    echo wp_kses_post( pijalance_studio_admin_link() );
+}
+
+function pijalance_studio_dashboard_widget() {
+    if ( current_user_can( 'upload_files' ) ) {
+        wp_add_dashboard_widget(
+            'pijalance_visual_desk',
+            __( 'PIJAlance Visual Desk', 'pijalance-visual-desk' ),
+            'pijalance_studio_dashboard_content'
+        );
+    }
+}
+add_action( 'wp_dashboard_setup', 'pijalance_studio_dashboard_widget' );
