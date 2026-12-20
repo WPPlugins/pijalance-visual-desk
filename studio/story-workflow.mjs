@@ -9,7 +9,7 @@ const fromWordPress = Boolean(wpNonce && wpURL && new URL(wpURL, location.href).
 
 async function wpCall(operation, values = {}) {
   const body = new URLSearchParams({ action: "pijalance_studio_stories", _ajax_nonce: wpNonce, operation, ...values });
-  const response = await fetch(wpURL, { method: "POST", body });
+  const response = await fetch(wpURL, { method: "POST", body, signal: AbortSignal.timeout(20000) });
   const result = await response.json();
   if (!response.ok || !result.success) throw new Error(result?.data?.message || "WordPress could not complete this request.");
   return result.data;
@@ -169,34 +169,113 @@ export function setupStoryWorkflow({ readProfile, applyProfile, begin }) {
   if (!fromWordPress) return;
   const wp = el("wp-stories");
   const list = el("wp-story-list");
-  let page = 1, totalPages = 1;
-  async function listStories() {
-    const { posts, canConfigure, activeTemplate, pages } = await wpCall("list", { page });
-    totalPages = pages || 1;
-    list.replaceChildren(new Option("Choose a published story", ""), ...posts.map(post => new Option(post.title, post.id)));
-    el("wp-previous").disabled = page <= 1;
-    el("wp-next").disabled = page >= totalPages;
-    el("wp-page").textContent = `Page ${page} of ${totalPages}`;
-    el("wp-autocover").hidden = !canConfigure;
-    el("wp-auto-status").textContent = activeTemplate ? `Automatic covers use “${activeTemplate}”.` : "Automatic covers are off.";
-    wp.hidden = false;
+  const message = el("wp-message");
+  const rows = el("wp-rows");
+  const originalPanel = form.closest(".panel");
+  // Preserve the signed WordPress context when the editor navigation is used.
+  for (const link of document.querySelectorAll('a[href="./editor.html"]')) {
+    link.textContent = "Published stories";
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      link.closest("dialog")?.close();
+      wp.scrollIntoView();
+      el("wp-query").focus({ preventScroll: true });
+    });
   }
-  for (const [id, offset] of [["wp-previous", -1], ["wp-next", 1]]) {
-    el(id).onclick = async () => {
-      const prior = page;
-      page = Math.max(1, Math.min(totalPages, page + offset));
-      try { await listStories(); } catch (error) { page = prior; status.textContent = error.message; }
-    };
+  wp.hidden = false;
+  document.querySelector(".intro").hidden = true;
+  el("wp-manual").append(form);
+  wp.insertBefore(status, rows);
+  originalPanel.hidden = true;
+  let page = 1, search = "", firstLoad = true;
+
+  function storyRow(post) {
+    const row = document.createElement("article");
+    row.className = "wp-row";
+    if (post.thumbnail) {
+      const img = new Image(62, 62);
+      img.alt = "";
+      img.onerror = () => img.remove();
+      img.src = post.thumbnail;
+      row.append(img);
+    }
+    const copy = document.createElement("div");
+    copy.className = "wp-copy";
+    const date = document.createElement("time");
+    date.textContent = post.date;
+    const title = document.createElement("strong");
+    title.textContent = post.title || "Untitled post";
+    copy.append(date, title);
+    const actions = document.createElement("div");
+    actions.className = "wp-actions";
+    for (const output of ["graphics", "video"]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = output === "graphics" ? "Graphics" : "Video";
+      button.setAttribute("aria-label", button.textContent + " — " + title.textContent);
+      if (output === "graphics") button.className = "primary";
+      button.onclick = async () => {
+        if (!replaceAllowed()) return;
+        wp.inert = true;
+        list.value = post.id;
+        el("import-output").value = output;
+        status.textContent = "Loading " + title.textContent + "…";
+        try {
+          await prepare(await wpCall("story", { id: post.id }), output);
+          el("title").closest(".panel").scrollIntoView({block:"start"});
+        } catch (error) {
+          status.textContent = error.message;
+        } finally { wp.inert = false; }
+      };
+      actions.append(button);
+    }
+    row.append(copy, actions);
+    return row;
   }
-  listStories().catch(error => { status.textContent = error.message; });
-  el("wp-load-story").onclick = async () => {
-    if (!list.value || !replaceAllowed()) return;
-    const button = el("wp-load-story");
-    button.disabled = true;
-    try { await prepare(await wpCall("story", { id: list.value }), el("import-output").value); }
-    catch (error) { status.textContent = error.message; }
-    finally { button.disabled = false; }
+
+  let request = 0;
+  async function listStories(target = page, query = search) {
+    const current = ++request;
+    message.textContent = "Loading published stories…";
+    rows.inert = true;
+    try {
+      const data = await wpCall("list", { page: target, search: query });
+      if (current !== request) return;
+      const { posts, canConfigure, activeTemplate, pages, site, domain } = data;
+      page = target;
+      search = query;
+      el("wp-site").textContent = site || domain || "Your website";
+      if (firstLoad) {
+        if (site && el("name").value === "Your newsroom") el("name").value = site.slice(0,60);
+        if (domain && !el("domain").value) el("domain").value = domain.slice(0,70);
+        firstLoad = false;
+      }
+      rows.replaceChildren(...posts.map(storyRow));
+      list.replaceChildren(new Option("Choose a published story", ""), ...posts.map(post => new Option(post.title, post.id)));
+      el("wp-pages").hidden = pages <= 1;
+      el("wp-previous").disabled = page <= 1;
+      el("wp-next").disabled = page >= pages;
+      el("wp-page").textContent = "Page " + page.toLocaleString() + " of " + pages.toLocaleString();
+      el("wp-autocover").hidden = !canConfigure;
+      el("wp-auto-status").textContent = activeTemplate ? "Automatic covers use “" + activeTemplate + "”." : "Automatic covers are off.";
+      message.textContent = posts.length ? "Choose Graphics or Video beside a story to start editing."
+        : query ? "No matching posts. Try another search or refresh to see all stories."
+        : "No published posts yet. Start manually below or publish a post and refresh.";
+    } catch {
+      if (current === request) message.textContent = "Could not load stories. Try Refresh or reopen Visual Desk from WordPress to renew your session.";
+    } finally { if (current === request) rows.inert = false; }
+  }
+  el("wp-search").onsubmit = event => {
+    event.preventDefault();
+    listStories(1, el("wp-query").value.trim());
   };
+  el("wp-refresh").onclick = () => {
+    el("wp-query").value = "";
+    listStories(1, "");
+  };
+  el("wp-previous").onclick = () => listStories(page - 1);
+  el("wp-next").onclick = () => listStories(page + 1);
+  listStories();
   el("wp-download-cover").onclick = async () => {
     if (!list.value) return;
     try {

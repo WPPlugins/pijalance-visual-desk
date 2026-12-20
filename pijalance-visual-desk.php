@@ -2,7 +2,7 @@
 /**
  * Plugin Name: PIJAlance Visual Desk
  * Description: Create newsroom graphics and story videos from the WordPress dashboard.
- * Version: 1.4.5
+ * Version: 1.4.6
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Author: PIJAlance Magazine
@@ -23,7 +23,7 @@ function pijalance_studio_render_admin_page() {
         wp_die( esc_html__( 'You do not have permission to use PIJAlance Visual Desk.', 'pijalance-visual-desk' ) );
     }
 
-    $editor_url = plugins_url( 'studio/editor.html', __FILE__ ) . '#' . http_build_query( array(
+    $editor_url = plugins_url( 'studio/editor.html', __FILE__ ) . '?ver=1.4.6#' . http_build_query( array(
         'wpAjax' => admin_url( 'admin-ajax.php' ),
         'wpNonce' => wp_create_nonce( 'pijalance_studio_stories' ),
     ), '', '&', PHP_QUERY_RFC3986 );

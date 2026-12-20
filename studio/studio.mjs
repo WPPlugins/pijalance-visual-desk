@@ -1,6 +1,6 @@
 import { recordUsage } from "./usage-events.mjs";
 import { setupOutroFields } from "./outro-fields.mjs";
-import { setupStoryWorkflow } from "./story-workflow.mjs";
+import { setupStoryWorkflow } from "./story-workflow.mjs?v=146";
 import { readScenes, replaceImportedScenes } from "./timeline.mjs";
 import { motionGroups } from "./motion.mjs";
 import { scheduleSoundtrack, soundtrackCredit, soundtrackGroups } from "./soundtracks.mjs";

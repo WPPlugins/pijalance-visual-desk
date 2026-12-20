@@ -142,14 +142,24 @@ function pijalance_studio_stories_ajax() {
     $profile = get_option( 'pijalance_studio_automatic_template' );
     if ( 'list' === $operation ) {
         $query = new WP_Query( array(
-            'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => 25,
+            'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => 5,
+            'orderby' => array( 'date' => 'DESC', 'ID' => 'DESC' ),
+            's' => sanitize_text_field( wp_unslash( $_POST['search'] ?? '' ) ),
             'paged' => max( 1, absint( $_POST['page'] ?? 1 ) ), 'has_password' => false, 'ignore_sticky_posts' => true,
         ) );
         $posts = array();
         foreach ( $query->posts as $post ) {
-            $posts[] = array( 'id' => $post->ID, 'title' => wp_specialchars_decode( get_the_title( $post ), ENT_QUOTES ) );
+            $posts[] = array(
+                'id'        => $post->ID,
+                'title'     => html_entity_decode( wp_strip_all_tags( get_the_title( $post ) ), ENT_QUOTES, 'UTF-8' ),
+                'date'      => get_the_date( '', $post ),
+                'thumbnail' => get_the_post_thumbnail_url( $post, 'thumbnail' ),
+            );
         }
-        wp_send_json_success( array( 'posts' => $posts, 'pages' => (int) $query->max_num_pages,
+        wp_send_json_success( array(
+            'site' => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
+            'domain' => wp_parse_url( home_url(), PHP_URL_HOST ),
+            'posts' => $posts, 'pages' => (int) $query->max_num_pages,
             'canConfigure' => current_user_can( 'manage_options' ), 'activeTemplate' => $profile['templateName'] ?? '' ) );
     }
     if ( 'configure' === $operation ) {

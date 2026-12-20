@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Editor | PIJAlance Visual Desk</title>
-<link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./site.css">
-<script type="module" src="./studio.mjs"></script>
+<link rel="stylesheet" href="./studio.css?v=146"><link rel="stylesheet" href="./site.css">
+<script type="module" src="./studio.mjs?v=146"></script>
 <script type="module" src="./site-navigation.mjs"></script>
 <link rel="icon" href="./favicon.ico" sizes="any"><link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><script type="module" src="./cookie-notice.mjs"></script>
 </head>
@@ -29,6 +29,23 @@
   </div>
 </dialog>
 <main id="main">
+<section class="panel" id="wp-stories" hidden aria-labelledby="wp-site">
+<div class="wp-bar">
+<div><small>Published stories</small><h1 id="wp-site">Your website</h1></div>
+<form id="wp-search"><input type="search" maxlength="120" placeholder="Search stories" aria-label="Search published stories" id="wp-query"><button>Search</button><button type="button" id="wp-refresh">Refresh</button></form>
+</div>
+<p role="status" id="wp-message">Loading published stories…</p>
+<div id="wp-rows"></div>
+<div class="buttons" id="wp-pages" hidden><button id="wp-previous" type="button">Previous</button><span id="wp-page" class="hint"></span><button id="wp-next" type="button">Next</button></div>
+<details><summary>Saved and automatic covers</summary>
+<label>Published story <select id="wp-story-list"></select></label>
+<button id="wp-download-cover" type="button">Download saved SVG cover</button>
+<div id="wp-autocover" hidden><p id="wp-auto-status" class="hint" role="status"></p>
+<div class="buttons"><button id="wp-enable-auto" type="button">Use current style for future covers</button><button id="wp-disable-auto" type="button">Turn automatic covers off</button></div></div>
+
+</details>
+<details id="wp-manual"><summary>Import by link instead</summary></details>
+</section>
 <section class="intro"><h1>Studio editor</h1><p>Set the house style, add your story, and export a graphic or video.</p><a class="export demo-link" href="./demo.html">See a finished example</a></section>
 <div class="workspace">
 <aside>
@@ -70,12 +87,6 @@
 <label>Prepare for <select id="import-output"><option value="graphics">Graphics</option><option value="video">Video</option></select></label></div>
 <button type="submit">Import story</button>
 </form>
-<div id="wp-stories" hidden>
-<label>Published WordPress stories <select id="wp-story-list"></select></label>
-<div class="buttons"><button id="wp-load-story" type="button">Load story</button><button id="wp-download-cover" type="button">Download saved SVG cover</button><button id="wp-previous" type="button">Previous</button><span id="wp-page" class="hint"></span><button id="wp-next" type="button">Next</button></div>
-<div id="wp-autocover" hidden><p id="wp-auto-status" class="hint" role="status"></p>
-<div class="buttons"><button id="wp-enable-auto" type="button">Use current style for future covers</button><button id="wp-disable-auto" type="button">Turn automatic covers off</button></div></div>
-</div>
 <p id="import-status" role="status"></p>
 </section>
 <section class="panel">

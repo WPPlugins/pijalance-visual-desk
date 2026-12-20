@@ -15,3 +15,25 @@ input[type=checkbox]{display:inline;width:auto;margin-right:5px}
 .scene-panel{border:1px solid var(--line);border-radius:8px;padding:10px;margin:0 0 13px}.scene-panel ol{margin:6px 0 10px;padding-left:20px}.timeline-scene{padding:9px;border-bottom:1px solid var(--line);margin-bottom:6px}.timeline-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}.timeline-top strong{overflow-wrap:anywhere}.timeline-top .buttons{margin:0}.timeline-top button{padding:4px 8px}
 .outro-work canvas{display:block;width:100%;height:auto;max-height:570px;background:#17141b;object-fit:contain;border-radius:8px;margin-bottom:14px}
 .timeline-preview,.scene-cutaways{margin:0 0 11px}.timeline-preview img,.timeline-preview video{display:block;width:100%;max-width:340px;max-height:220px;object-fit:contain;border-radius:6px;background:#1b1720}.cue-media-row{border-top:1px solid var(--line);padding:7px 0}.cue-media-row p{font-size:.85rem;margin:0 0 5px;overflow-wrap:anywhere}.cue-media-row label{margin-bottom:5px}
+
+#wp-stories{margin:18px 0;container-type:inline-size}
+#wp-stories small{color:#aa1235;font-weight:700;text-transform:uppercase;letter-spacing:.09em}
+#wp-site{font:750 1.55rem/1.2 system-ui;letter-spacing:-.035em;margin:4px 0;overflow-wrap:anywhere}
+.wp-bar,#wp-search,.wp-row,.wp-actions{display:flex;align-items:center;gap:10px}
+.wp-bar{justify-content:space-between;flex-wrap:wrap}
+.wp-bar>div,#wp-search{min-width:0;max-width:100%}
+#wp-search input{margin:0;flex:1 1 200px}
+#wp-stories button,#wp-search input{min-height:44px}
+#wp-stories summary{cursor:pointer;padding:10px 0;font-weight:600}
+#wp-message{font-size:.9rem;color:#514954;margin:12px 0}
+.wp-row{border-top:1px solid #e5dce3;padding:12px 0}
+.wp-row img{object-fit:cover;border-radius:7px}
+.wp-copy{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.wp-copy time{display:block;font-size:.82rem;color:#655f69;margin-bottom:3px}
+#wp-pages{align-items:center;margin:10px 0}
+@container (max-width:580px){
+ .wp-row,#wp-search{flex-wrap:wrap}
+ #wp-search input{flex-basis:100%}
+ .wp-actions{width:100%}
+ .wp-actions button,#wp-search button{flex:1}
+}
