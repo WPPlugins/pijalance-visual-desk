@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Outro builder | PIJAlance Visual Desk</title><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./site.css"><script type="module" src="./site-navigation.mjs"></script><script type="module" src="./outro-builder.mjs"></script><link rel="icon" href="./favicon.ico" sizes="any"><link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><script type="module" src="./cookie-notice.mjs"></script>
+</head>
+<body><a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar" id="top">
+  <div class="page-width nav-shell">
+    <a class="wordmark" href="./index.html"><img class="studio-logo" src="./studio-logo.png" width="34" height="34" alt=""><span class="wordmark-lockup"><span class="wordmark-copy">PIJAlance <strong>Visual Desk</strong></span></span></a>
+    <nav class="desktop-nav" aria-label="Main navigation"><a href="./index.html">Overview</a><a href="./demo.html">Examples</a><a href="./library.html">Library</a><a href="./guide.html">Guide</a><a href="./wordpress.html">WordPress</a><a href="./outro.html" aria-current="page">Outros</a></nav>
+    <a class="site-button header-action" href="./editor.html">Open editor <span aria-hidden="true">→</span></a>
+    <button class="menu-toggle" type="button" aria-label="Open menu" aria-haspopup="dialog" aria-controls="studio-menu" aria-expanded="false"><span aria-hidden="true"></span></button>
+  </div>
+  <nav class="page-width support-nav" aria-label="Studio support"><a href="https://studio.pijalance.com/contact.html">Contact us</a><a href="https://studio.pijalance.com/feedback.html">Send feedback</a></nav>
+</header>
+<dialog id="studio-menu" class="menu-sheet" aria-label="Site menu">
+  <div class="page-width menu-inner">
+    <div class="menu-top"><a class="wordmark" href="./index.html"><img class="studio-logo" src="./studio-logo.png" width="34" height="34" alt=""><span class="wordmark-lockup"><span class="wordmark-copy">PIJAlance <strong>Visual Desk</strong></span></span></a><button class="menu-close" type="button" aria-label="Close menu" autofocus><span aria-hidden="true"></span></button></div>
+    <nav class="menu-links" aria-label="Mobile navigation"><a href="./index.html">Overview</a><a href="./demo.html">Examples</a><a href="./library.html">Library</a><a href="./guide.html">Guide</a><a href="./wordpress.html">WordPress</a><a href="./outro.html" aria-current="page">Outros</a></nav>
+    <nav class="menu-support" aria-label="Studio support"><a href="https://studio.pijalance.com/contact.html">Contact us</a><a href="https://studio.pijalance.com/feedback.html">Send feedback</a></nav>
+    <div class="menu-bottom"><a class="site-button" href="./editor.html">Open editor <span aria-hidden="true">→</span></a><a href="https://pijalance.com/">PIJAlance Magazine <span aria-hidden="true">→</span></a></div>
+  </div>
+</dialog><main id="main">
+<section class="intro"><h1>Outro builder</h1><p>Create a branded closing card or animation. Choose a size, add your platforms, and download it for any video.</p></section>
+<section class="outro-gallery" aria-labelledby="outro-gallery-title">
+  <div class="outro-gallery-heading">
+    <div><h2 id="outro-gallery-title">Outro templates</h2><p>Play a sample, then choose a style to make it yours.</p></div>
+    <label>Style family <select id="outro-family"><option value="">All styles</option></select></label>
+  </div>
+  <div id="outro-gallery" class="outro-gallery-grid"></div>
+</section>
+<div class="workspace">
+<section class="panel" aria-labelledby="outro-settings-title">
+<h2 id="outro-settings-title" tabindex="-1">Customize your outro</h2>
+<label>Style <select id="outro-preset"></select></label>
+<label>Aspect ratio <select id="outro-ratio"><option value="16:9">16:9 · YouTube video</option><option value="9:16">9:16 · Shorts, Reels, TikTok</option><option value="1:1">1:1 · Square</option><option value="4:5">4:5 · Social portrait</option><option value="4:3">4:3 · Classic</option><option value="21:9">21:9 · Ultrawide</option></select></label>
+<label>Headline <input id="outro-title" maxlength="100" value="Follow us for more"></label>
+<label>Website or closing line <input id="outro-subtitle" maxlength="120" placeholder="yournewsroom.com"></label>
+<label>Logo <input id="outro-logo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<div class="pair"><label>Accent <input id="outro-accent" type="color" value="#f13e55"></label><label>Ink <input id="outro-ink" type="color" value="#17141b"></label></div>
+<label>Duration (seconds) <input id="outro-duration" type="number" min="2" max="20" step=".5" value="5"></label>
+<details open><summary>Social accounts</summary><p class="hint">To promote YouTube alone, add it as the first platform and leave the others empty.</p><div id="outro-socials"></div></details>
+</section>
+<section class="panel outro-work">
+<h2>Outro preview</h2>
+<canvas id="outro-canvas" aria-label="Preview of the closing card"></canvas>
+<p id="outro-status" role="status"></p>
+<div class="buttons"><button type="button" id="outro-save-export" hidden>Save last export to cloud</button><button type="button" id="outro-replay">Replay animation</button><button type="button" id="outro-png">Download PNG</button><button type="button" class="primary" id="outro-export">Download MP4</button></div>
+<p class="hint">Upload the exported PNG or MP4 under Closing card in the video editor. Standalone MP4 exports are silent.</p>
+</section></div></main><footer class="index-footer">
+  <div class="page-width">
+    <div class="index-columns">
+      <div class="footer-brand"><a class="wordmark" href="./index.html"><img class="studio-logo" src="./studio-logo.png" width="34" height="34" alt=""><span class="wordmark-lockup"><span class="wordmark-copy">PIJAlance <strong>Visual Desk</strong></span></span></a><p>Graphics and video for newsrooms.</p></div>
+      <details class="footer-group" open>
+        <summary><strong>Studio</strong><span aria-hidden="true"></span></summary>
+        <nav aria-label="Studio"><a href="./editor.html">Open the editor</a><a href="./demo.html">Examples</a><a href="./library.html">Motion and sound</a><a href="./outro.html">Outro builder</a></nav>
+      </details>
+      <details class="footer-group" open>
+        <summary><strong>Resources</strong><span aria-hidden="true"></span></summary>
+        <nav aria-label="Resources"><a href="./guide.html">Editor guide</a><a href="./wordpress.html">WordPress installation</a><a href="https://studio.pijalance.com/contact.html">Contact us</a><a href="https://studio.pijalance.com/feedback.html">Send feedback</a></nav>
+      </details>
+      <div class="footer-publisher"><a href="https://pijalance.com/">PIJAlance Magazine <span aria-hidden="true">→</span></a></div>
+    </div>
+    <div class="index-bottom" data-site-admin-anchor><span>PIJAlance Visual Desk by PIJAlance Magazine</span><a href="#top">Back to top ↑</a></div>
+  </div>
+</footer></body></html>
